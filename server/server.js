@@ -34,6 +34,7 @@ async function curated(log) {
         if (Math.abs(item.geo.lat - ISLAND.lat) > 0.6 || Math.abs(item.geo.lon - ISLAND.lon) > 0.9) continue;
         item.meta.category ??= 'culture';
         item.meta.importance ??= 0.6;
+        if (!item.content.publishedAt) item.fetchedAt = null; // undated: the page shows no age for it
         out.push(item);
       }
     } catch (err) { log.warn(`[curated] ${layer.name}: ${err.message}`); }

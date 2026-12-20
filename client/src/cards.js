@@ -32,14 +32,17 @@ function hash01(s, salt = 0) {
 }
 
 function ageDays(item) {
-  const t = item.content.publishedAt ? Date.parse(item.content.publishedAt) : Date.parse(item.fetchedAt);
-  return Math.max(0, (Date.now() - t) / DAY);
+  // null for a thing with no date of its own: a landmark, an almanac entry, an old photograph
+  const t = Date.parse(item.content.publishedAt ?? item.fetchedAt ?? '');
+  return Number.isFinite(t) ? Math.max(0, (Date.now() - t) / DAY) : null;
 }
 
 // recency weight: this week ≈ 1, fades to 0.25 over ~4 months; reference never fades
 function recency(item) {
   if (item.meta.category === 'reference') return 0.8;
-  return 0.25 + 0.75 * Math.exp(-ageDays(item) / 45);
+  const d = ageDays(item);
+  if (d == null) return 0.3; // an undated thing neither leads nor fades away
+  return 0.25 + 0.75 * Math.exp(-d / 45);
 }
 
 export function createCards({ scene, camera, frame, container, detailEl, onFocus, exaggeration = 1, maxCards = MAX_CARDS }) {
@@ -161,6 +164,7 @@ export function createCards({ scene, camera, frame, container, detailEl, onFocus
 
   function timeago(item) {
     const d = ageDays(item);
+    if (d == null) return '';
     if (d < 1) return 'today';
     if (d < 2) return 'yesterday';
     if (d < 30) return `${Math.round(d)}d ago`;
@@ -290,7 +294,7 @@ export function createCards({ scene, camera, frame, container, detailEl, onFocus
       ${it.content.image ? `<img src="${it.content.image}" alt="" />` : ''}
       <div class="detail-body">
         <div class="card-head"><span class="dot"></span><span class="cat">${it.meta.category}</span>
-          <span class="when">${timeago(it)}${it.geo.place ? ` · ${escapeHtml(it.geo.place)}` : ''}</span></div>
+          <span class="when">${[timeago(it), it.geo.place ? escapeHtml(it.geo.place) : ''].filter(Boolean).join(' · ')}</span></div>
         <h2>${escapeHtml(it.content.title)}</h2>
         ${it.source.author ? `<div class="byline">${escapeHtml(it.source.author)} · ${escapeHtml(it.source.adapter)}</div>` : ''}
         <p>${escapeHtml(it.content.summary ?? '')}</p>
