@@ -1,27 +1,18 @@
-# cortes as containers: mongo + the node app with the repo bind-mounted —
-# no image builds; a deploy is rsync/git pull + npm install + restart.
-# exe.dev proxies https://<vm>.exe.xyz to port 8000.
+# The island as one container: the node app with the repo bind-mounted. No image build; a deploy is
+# rsync + npm install + build + restart. exe.dev proxies https://<vm>.exe.xyz to port 8000.
+#
+# Until 20 December 2026 there was a second container, mongo, holding what this server collected. The server
+# collects nothing now (see README). `docker compose up -d --remove-orphans` stops that container; its data
+# stays in the named volume <project>_mongo-data until someone removes the volume by hand.
 services:
-  mongo:
-    image: mongo:8
-    restart: unless-stopped
-    volumes:
-      - mongo-data:/data/db   # named volume: survives redeploys
-
   app:
     image: node:24-bookworm-slim
     restart: unless-stopped
     working_dir: /site
     command: node --env-file-if-exists=.env server/index.js
     environment:
-      - MONGO_URL=mongodb://mongo:27017
       - PORT=8000
     volumes:
       - .:/site
     ports:
       - "8000:8000"
-    depends_on:
-      - mongo
-
-volumes:
-  mongo-data:

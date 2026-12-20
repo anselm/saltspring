@@ -356,5 +356,8 @@ export function createCards({ scene, camera, frame, container, detailEl, onFocus
 
   window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') unfocus(); });
 
-  return { upsert, update, toggleCategory, setSearch, unfocus, entries, get size() { return entries.size; } };
+  // open one item by its id, as if its card had been clicked (the issues sheet does this for a claim with a point)
+  function focusId(id) { const e = entries.get(id); if (e) focus(e); return Boolean(e); }
+
+  return { upsert, update, toggleCategory, setSearch, unfocus, focusId, entries, get size() { return entries.size; } };
 }

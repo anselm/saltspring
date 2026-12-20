@@ -21,6 +21,7 @@ import { createNightLights } from './world/lights.js';
 import { createSound } from './world/sound.js';
 import { createCards, CATEGORY_COLORS, CATEGORY_ORDER } from './cards.js';
 import { connect } from './net.js';
+import { createIssues } from './issues.js';
 
 const canvas = document.getElementById('scene');
 const cardsEl = document.getElementById('cards');
@@ -57,9 +58,17 @@ const worldNow = () => new Date(Date.now() + timeOffsetMs);
 
 async function boot() {
   const pending = [];
-  const { config } = await connect({
+  let issues = null, issuesWaiting = null;
+  const { config, from } = await connect({
     onItem: (item) => { if (world) world.cards.upsert(item); else pending.push(item); },
+    onIssues: (list, read) => { if (issues) issues.set(list, read); else issuesWaiting = [list, read]; },
   });
+  issues = createIssues({
+    el: document.getElementById('issues'), linkEl: document.getElementById('issues-link'), from,
+    onShow: (id) => world?.cards.focusId?.(id),
+  });
+  if (issuesWaiting) issues.set(...issuesWaiting);
+  if (params.has('issues')) issues.open(); // ?issues opens the sheet, for a link straight to it
 
   const EXAG = Math.max(1, Math.min(4, Number(params.get('ex')) || config.exaggeration || 1.6));
   const CARVE = params.has('carve') ? params.get('carve') !== '0' : Boolean(config.carve);

@@ -25,6 +25,7 @@
         <div id="legend"></div>
       </div>
       <div id="footer-links">
+        <button id="issues-link" hidden>issues</button>
         <button id="about-link">about</button>
         <a href="https://github.com/orbitalfoundation/cortes-island" target="_blank" rel="noopener">source</a>
         <a href="https://github.com/orbitalfoundation" target="_blank" rel="noopener">orbital foundation</a>
@@ -34,6 +35,13 @@
     <div id="zoom-controls">
       <button id="zoom-in" aria-label="zoom in">+</button>
       <button id="zoom-out" aria-label="zoom out">−</button>
+    </div>
+    <div id="issues" class="hidden sheet">
+      <div class="sheet-panel">
+        <button class="close" aria-label="close">×</button>
+        <h2>What the island is dealing with</h2>
+        <div class="issues-body"></div>
+      </div>
     </div>
     <div id="about" class="hidden">
       <div id="about-panel">
@@ -45,7 +53,7 @@
         idea.</p>
 
         <h3>Where the data comes from</h3>
-        <p data-island-feeds>Live feeds: local and regional news, community posts, iNaturalist wildlife observations, Wikipedia and OSM landmarks, Wikimedia Commons and Openverse photography, Mastodon, Flickr and Reddit — geolocated, deduped and scored, refreshed on a schedule.</p>
+        <p data-island-feeds>Gathered from the world: local and regional news, iNaturalist wildlife observations, Wikipedia and OpenStreetMap landmarks, Wikimedia Commons, Openverse and Flickr photography, and Mastodon posts. This page collects none of it itself. It is collected, read and placed by <a href="https://ontology.monster" target="_blank" rel="noopener">ontology.monster</a>, which follows the island as one of its places, and the page asks that service each time it is opened. A news card is one thing one source said, placed where the text names a mapped place; the <em>issues</em> list gathers what the sources said into the matters the island is dealing with, including what has no point on the map.</p>
         <p>Curated layers: territory acknowledgment and cultural anchors; an "island almanac"
         of dated places and events; deep cuts of history, chart lore and marine hazards; and
         habitat spots. Much of this was mined from a frontier language model's world knowledge,

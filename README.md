@@ -19,6 +19,26 @@ filters) · `trust` (per-adapter scoring) · `osmIslands` (perimeter fetch) ·
 aliases) · `landAnchors` · `settlements` (night lights) · `islets` ·
 `radioName`/`radioStream` · `tideStation`.
 
+## Where its contents come from (since 20 December 2026)
+
+This repository is the page and its place profile. It collects nothing. The news, wildlife sightings, photographs,
+landmarks and posts are collected, read and placed by [ontology.monster](https://ontology.monster)
+([anselm/ontology-scraper](https://github.com/anselm/ontology-scraper)), which follows the island as one of its places,
+and the page asks that service's public API (https://ontology.monster/developers) each time it is opened:
+
+- `/api/v1/places/<id>/facts?placed=1` for news: each card is one thing one source said, where the text names a mapped place;
+- `/api/v1/places/<id>/media?kind=sighting|photo|landmark|post` for sightings, photographs, landmarks and posts;
+- `/api/v1/places/<id>/issues` for the "issues" sheet: the matters the island is dealing with, read once a day.
+
+`client/src/net.js` is the only code that talks to the service and turns its answers into the cards' item shape.
+The server here (`server/server.js`) serves the built page, `/api/config` (the profile and keys), `/api/tides` and
+`/api/curated` (the hand-made layers in `data/`). There is no database. `NEWS_FROM` and `NEWS_PLACE` in `.env`, or
+`?news-from=` on the page, point it at another copy of the service; `?issues` opens the issues sheet.
+
+Until that date the server polled a dozen feeds itself, scored and placed them with a model and kept them in Mongo.
+That code is in the history, and the sections of the original README below that describe aggregating, enriching and
+storing describe it.
+
 ---
 
 # original README
@@ -74,30 +94,26 @@ island's actual community radio. A project of
 ```sh
 npm install && npm --prefix client install
 npm run build          # build the client → client/dist
-cp .env.example .env   # add CESIUM_KEY (+ ANTHROPIC_API_KEY for enrichment)
-npm start              # serves client + api + socket on :8000
-npm run fetch          # one-shot aggregation (also runs on TICK_SECONDS)
+cp .env.example .env   # add CESIUM_KEY
+npm start              # serves client + api on :8000
 ```
 
-Without mongo running it degrades to an in-memory store; `docker compose up`
-brings mongo + app with data in a named volume that survives redeploys.
-
-Dev loop: `npm start` (server on :8000) + `npm run dev` (vite on :5173,
-proxies `/api` and `/socket.io`).
+Dev loop: `npm start` (server on :8000) + `npm run dev` (vite on :5173, proxies `/api`).
 
 ## Deploy (exe.dev)
 
 The VM serves port 8000 at `https://<vm>.exe.xyz`. On the VM:
 
 ```sh
-rsync -a --exclude node_modules --exclude .git . <vm>.exe.xyz:cortes/
-ssh <vm>.exe.xyz 'cd cortes && docker compose up -d'
+npm run build
+rsync -a --delete --exclude node_modules --exclude .git --exclude .env --exclude artifacts . <vm>.exe.xyz:<folder>/
+ssh <vm>.exe.xyz 'cd <folder> && docker compose up -d --remove-orphans'
 ```
 
 ## Layout
 
 ```
-server/            fastify + socket.io + bus; sources/, enrich, scheduler, store
-client/            vite + three.js + 3d-tiles-renderer; world/, cards
-docker-compose.yml mongo + app, bind-mounted repo
+server/            fastify: the page, /api/config, /api/tides, /api/curated
+client/            vite + three.js + 3d-tiles-renderer; world/, cards, net (ontology.monster), issues
+docker-compose.yml the app, bind-mounted repo
 ```

@@ -118,6 +118,37 @@ body {
   background: rgba(255, 255, 255, 0.08); border: none; color: var(--ink);
   width: 30px; height: 30px; border-radius: 50%; font-size: 17px; cursor: pointer;
 }
+.sheet {
+  position: fixed; inset: 0; z-index: 400000;
+  background: rgba(3, 6, 10, 0.72);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; backdrop-filter: blur(6px);
+  transition: opacity 0.3s;
+}
+.sheet.hidden { opacity: 0; pointer-events: none; }
+.sheet-panel {
+  position: relative;
+  max-width: 640px; max-height: min(82vh, 900px); overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--panel-line);
+  border-radius: 16px; padding: 30px 34px 34px;
+  backdrop-filter: blur(20px);
+}
+.sheet-panel h2 { font-size: 21px; margin-bottom: 10px; }
+.sheet-panel h3 { font-size: 14px; margin: 22px 0 8px; color: var(--ink); letter-spacing: 0.04em; text-transform: uppercase; }
+.sheet-panel p { font-size: 13.5px; line-height: 1.65; color: #cdd7df; margin-bottom: 10px; }
+.sheet-panel .about-lede { font-size: 15px; color: var(--ink); }
+.sheet-panel a { color: #7db4e0; text-decoration: none; }
+.sheet-panel a:hover { text-decoration: underline; }
+.sheet-panel .close {
+  position: absolute; top: 12px; right: 14px;
+  background: rgba(255, 255, 255, 0.08); border: none; color: var(--ink);
+  width: 30px; height: 30px; border-radius: 50%; font-size: 17px; cursor: pointer;
+}
+.sheet-panel .issue-facts { list-style: none; margin: 0 0 6px; padding: 0; }
+.sheet-panel .issue-facts li { font-size: 13px; line-height: 1.5; padding: 5px 0; border-top: 1px solid var(--panel-line); color: #cdd7df; }
+.sheet-panel .when { font-size: 11.5px; color: #8c9aa6; margin-left: 4px; }
+.sheet-panel .issue-facts button { background: none; border: none; color: #7db4e0; cursor: pointer; font-size: 14px; padding: 0 4px; }
+#footer-links [hidden] { display: none; }
 @media (max-width: 720px) {
   #about { padding: 10px; }
   #about-panel { padding: 22px 18px; max-height: 88vh; }
